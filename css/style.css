@@ -53,3 +53,39 @@ button {
     font-size: 16px;
     cursor: pointer;
 }
+
+.courses-page {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 35px;
+}
+
+.course-card {
+    padding: 25px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 4px 12px #00000012;
+}
+
+.course-icon {
+    font-size: 45px;
+}
+
+.course-card h2 {
+    margin-bottom: 10px;
+}
+
+.course-card p {
+    line-height: 1.5;
+}
+
+.course-card button {
+    margin-top: 10px;
+}
