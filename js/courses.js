@@ -1,4 +1,3 @@
-
 const courses = [
     {
         id: "english",
@@ -37,12 +36,9 @@ const courses = [
 const courseList = document.getElementById("courseList");
 
 courses.forEach(course => {
-
     const card = document.createElement("div");
-
     card.className = "course-card";
     card.style.background = course.color;
-
     card.innerHTML = `
         <div class="course-icon">${course.icon}</div>
         <h2>${course.name}</h2>
@@ -52,10 +48,9 @@ courses.forEach(course => {
             View Course
         </button>
     `;
-
     courseList.appendChild(card);
 });
 
 function openCourse(courseId) {
-    alert("You selected: " + courseId);
-      }
+    window.location.href = `lessons.html?course=${courseId}`;
+}

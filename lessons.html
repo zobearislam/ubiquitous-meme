@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lessons | Learnify</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h2>🌱 Learnify</h2>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="courses.html">Courses</a>
+            <a href="lessons.html">Lessons</a>
+            <a href="games.html">Games</a>
+        </nav>
+    </header>
+    <main>
+        <h1>Lessons</h1>
+        <p>Select a course to view its lessons. Coming soon with interactive content!</p>
+        <div id="lessonList"></div>
+        <a href="courses.html"><button>Back to Courses</button></a>
+    </main>
+    <script>
+        // Simple placeholder for lessons based on URL param
+        const params = new URLSearchParams(window.location.search);
+        const courseId = params.get('course');
+        const list = document.getElementById('lessonList');
+        if (courseId) {
+            list.innerHTML = `<h2>Lessons for ${courseId}</h2><p>Lesson content will be added here.</p>`;
+        } else {
+            list.innerHTML = '<p>Please select a course from the Courses page.</p>';
+        }
+    </script>
+</body>
+</html>
