@@ -30,10 +30,12 @@
       </div>
     </div>
 
-    <h2 class="mt-24">Lessons</h2>
-    <div class="card-grid" id="lessonList"></div>
+    <h2 class="mt-24 text-center">Learning Path</h2>
 
-    <div class="mt-24">
+    <!-- Duolingo-style winding path -->
+    <div class="path-container" id="lessonPath"></div>
+
+    <div class="mt-24 text-center">
       <a href="courses.html" class="btn btn-secondary">← Back to Courses</a>
     </div>
   </main>
@@ -44,6 +46,10 @@
     const params = new URLSearchParams(location.search);
     const courseId = params.get("id");
     const course = getCourse(courseId);
+
+    // Zigzag offsets for Duolingo-style path (percentage from center)
+    // Pattern: center → right → left → center → right → left ...
+    const PATH_OFFSETS = [0, 38, -38, 0, 38, -38, 0, 38, -38, 0];
 
     if (!course) {
       document.getElementById("courseTitle").textContent = "Course not found";
@@ -56,19 +62,34 @@
       const pct = getCourseProgressPercent(courseId);
       document.getElementById("coursePct").textContent = pct + "%";
 
-      const list = document.getElementById("lessonList");
-      course.lessons.forEach((lid, i) => {
-        const lesson = getLesson(lid);
-        if (!lesson) return;
-        const done = isLessonComplete(lid);
-        list.innerHTML += `
-          <div class="card">
-            <div class="card-icon">${lesson.icon}</div>
-            <h3>${i + 1}. ${lesson.title}</h3>
-            <p>${lesson.description}</p>
-            <div class="card-meta">${lesson.xp} XP ${done ? "· ✓ Completed" : ""}</div>
-            <a href="lesson.html?id=${lid}&course=${courseId}" class="btn btn-sm">${done ? "Review" : "Start Lesson"}</a>
-          </div>`;
+      const path = document.getElementById("lessonPath");
+      const lessons = course.lessons.map(id => getLesson(id)).filter(Boolean);
+
+      lessons.forEach((lesson, i) => {
+        const done = isLessonComplete(lesson.id);
+        const offset = PATH_OFFSETS[i % PATH_OFFSETS.length];
+        const isLast = i === lessons.length - 1;
+
+        // Connector line above this node (except first)
+        let connector = "";
+        if (i > 0) {
+          const prevOffset = PATH_OFFSETS[(i - 1) % PATH_OFFSETS.length];
+          connector = `<div class="path-connector ${done ? "done" : ""}" style="--from:${prevOffset}%;--to:${offset}%"></div>`;
+        }
+
+        path.innerHTML += `
+          ${connector}
+          <div class="path-node-wrap" style="transform: translateX(${offset}%)">
+            <a href="lesson.html?id=${lesson.id}&course=${courseId}"
+               class="path-circle ${done ? "completed" : "available"}"
+               title="${lesson.title}">
+              <span class="path-icon">${lesson.icon}</span>
+              ${done ? '<span class="path-check">✓</span>' : ''}
+            </a>
+            <div class="path-label">${lesson.title}</div>
+            <div class="path-meta">${lesson.xp} XP${done ? " · Done" : ""}</div>
+          </div>
+        `;
       });
     }
   </script>
