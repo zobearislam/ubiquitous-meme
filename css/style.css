@@ -456,6 +456,119 @@ h2 {
 .ad-slot.ad-in-content { max-width: 640px; margin: 24px auto; }
 .ad-slot.ad-game-round { max-width: 560px; margin: 20px auto; min-height: 70px; }
 
+/* ============================================================
+   DUOLINGO-STYLE LESSON PATH
+   ============================================================ */
+
+.path-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0 40px;
+  max-width: 420px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.path-node-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  transition: transform 0.25s ease;
+  margin: 8px 0;
+}
+
+.path-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 4px solid transparent;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.12);
+}
+
+.path-circle.available {
+  background: linear-gradient(145deg, #4a8c62, var(--primary));
+  border-color: #2a4a38;
+}
+
+.path-circle.available:hover {
+  transform: scale(1.08) translateY(-2px);
+  box-shadow: 0 8px 0 rgba(0,0,0,0.15);
+}
+
+.path-circle.completed {
+  background: linear-gradient(145deg, #f0c94a, var(--accent));
+  border-color: #a07d12;
+}
+
+.path-circle.completed:hover {
+  transform: scale(1.08) translateY(-2px);
+  box-shadow: 0 8px 0 rgba(0,0,0,0.12);
+}
+
+.path-icon {
+  font-size: 1.9rem;
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.15));
+}
+
+.path-check {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  width: 24px;
+  height: 24px;
+  background: var(--success);
+  color: white;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid white;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.path-label {
+  margin-top: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--primary-dark);
+  text-align: center;
+  max-width: 140px;
+  line-height: 1.25;
+}
+
+.path-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Connector line between nodes */
+.path-connector {
+  width: 6px;
+  height: 36px;
+  background: var(--border);
+  border-radius: 3px;
+  position: relative;
+  z-index: 1;
+  margin: 0 auto;
+}
+
+.path-connector.done {
+  background: linear-gradient(to bottom, var(--accent), #e0c040);
+}
+
 .hidden { display: none !important; }
 .text-center { text-align: center; }
 .mt-8  { margin-top: 8px; }
@@ -500,4 +613,11 @@ h2 {
   .ad-slot { min-height: 60px; padding: 14px; }
   .results-score { font-size: 2.6rem; }
   header { padding: 12px 16px; }
+
+  .path-circle {
+    width: 64px;
+    height: 64px;
+  }
+  .path-icon { font-size: 1.65rem; }
+  .path-container { max-width: 340px; }
 }
