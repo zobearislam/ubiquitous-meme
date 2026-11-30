@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Independent Lessons | Learnify</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">🌱 Learnify</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="courses.html">Courses</a>
+      <a href="independent-lessons.html" class="active">Lessons</a>
+      <a href="games.html">Games</a>
+      <a href="progress.html">Progress</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Independent Lessons</h1>
+    <p class="subtitle">Lessons that stand on their own — no course required.</p>
+
+    <div class="card-grid" id="lessonList"></div>
+
+    <div class="ad-slot">
+      <span class="ad-label">Advertisement</span>
+      <div><!-- ADSENSE_PLACEHOLDER --></div>
+      <small>Ad space (replace with AdSense)</small>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/progress.js"></script>
+  <script>
+    const list = document.getElementById("lessonList");
+    getIndependentLessons().forEach(l => {
+      const done = isLessonComplete(l.id);
+      list.innerHTML += `
+        <div class="card">
+          <div class="card-icon">${l.icon}</div>
+          <h3>${l.title}</h3>
+          <p>${l.description}</p>
+          <div class="card-meta">${l.xp} XP ${done ? "· ✓ Completed" : ""}</div>
+          <a href="lesson.html?id=${l.id}" class="btn">${done ? "Review" : "Start"}</a>
+        </div>`;
+    });
+  </script>
+</body>
+</html>

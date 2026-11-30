@@ -1,27 +1,129 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Learnify</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learnify – Learn Something New</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header>
-        <h2>🌱 Learnify</h2>
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="courses.html">Courses</a>
-            <a href="lessons.html">Lessons</a>
-            <a href="games.html">Games</a>
-        </nav>
-    </header>
-    <main>
-        <h1>Learn something new today!</h1>
-        <p>Study, play and grow your knowledge.</p>
-        <a href="courses.html">
-            <button>Explore Courses</button>
-        </a>
-    </main>
+  <header>
+    <a href="index.html" class="logo">🌱 Learnify</a>
+    <nav>
+      <a href="index.html" class="active">Home</a>
+      <a href="courses.html">Courses</a>
+      <a href="independent-lessons.html">Lessons</a>
+      <a href="games.html">Games</a>
+      <a href="progress.html">Progress</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Learn. Explore. Grow.</h1>
+      <p>A calm, museum-inspired space for structured courses, independent lessons, and educational games.</p>
+      <a href="courses.html" class="btn">Explore Courses</a>
+    </section>
+
+    <!-- Optional top ad slot -->
+    <div class="ad-slot">
+      <span class="ad-label">Advertisement</span>
+      <!-- Replace the line below with your AdSense code -->
+      <div><!-- ADSENSE_PLACEHOLDER_TOP --></div>
+      <small>Ad space (replace with AdSense)</small>
+    </div>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Your Progress</h2>
+        <a href="progress.html" class="btn btn-sm btn-secondary">View details</a>
+      </div>
+      <div class="stats-row" id="homeStats">
+        <!-- filled by JS -->
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Featured Courses</h2>
+        <a href="courses.html" class="btn btn-sm btn-secondary">All courses</a>
+      </div>
+      <div class="card-grid" id="featuredCourses"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Independent Lessons</h2>
+        <a href="independent-lessons.html" class="btn btn-sm btn-secondary">Browse all</a>
+      </div>
+      <div class="card-grid" id="independentPreview"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Educational Games</h2>
+        <a href="games.html" class="btn btn-sm btn-secondary">Play</a>
+      </div>
+      <div class="card-grid" id="gamesPreview"></div>
+    </section>
+
+    <!-- Optional bottom ad slot -->
+    <div class="ad-slot">
+      <span class="ad-label">Advertisement</span>
+      <div><!-- ADSENSE_PLACEHOLDER_BOTTOM --></div>
+      <small>Ad space (replace with AdSense)</small>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/progress.js"></script>
+  <script>
+    const p = getProgress();
+
+    document.getElementById("homeStats").innerHTML = `
+      <div class="stat-card"><div class="stat-value">${p.xp}</div><div class="stat-label">Total XP</div></div>
+      <div class="stat-card"><div class="stat-value">${Object.keys(p.completedLessons).length}</div><div class="stat-label">Lessons Done</div></div>
+      <div class="stat-card"><div class="stat-value">${p.streak}</div><div class="stat-label">Day Streak</div></div>
+      <div class="stat-card"><div class="stat-value">${Object.keys(p.completedQuizzes).length}</div><div class="stat-label">Quizzes</div></div>
+    `;
+
+    const feat = document.getElementById("featuredCourses");
+    DATA.courses.slice(0, 2).forEach(c => {
+      const pct = getCourseProgressPercent(c.id);
+      feat.innerHTML += `
+        <div class="card" style="border-top: 4px solid ${c.color || 'var(--primary)'}">
+          <div class="card-icon">${c.icon}</div>
+          <h3>${c.name}</h3>
+          <p>${c.description}</p>
+          <div class="card-meta">${c.lessons.length} lessons · ${pct}% complete</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <a href="course.html?id=${c.id}" class="btn btn-sm">Open Course</a>
+        </div>`;
+    });
+
+    const indep = document.getElementById("independentPreview");
+    getIndependentLessons().slice(0, 2).forEach(l => {
+      const done = isLessonComplete(l.id);
+      indep.innerHTML += `
+        <div class="card">
+          <div class="card-icon">${l.icon}</div>
+          <h3>${l.title}</h3>
+          <p>${l.description}</p>
+          <div class="card-meta">${l.xp} XP ${done ? "· Completed" : ""}</div>
+          <a href="lesson.html?id=${l.id}" class="btn btn-sm">${done ? "Review" : "Start"}</a>
+        </div>`;
+    });
+
+    const gprev = document.getElementById("gamesPreview");
+    DATA.games.slice(0, 2).forEach(g => {
+      gprev.innerHTML += `
+        <div class="card">
+          <div class="card-icon">${g.icon}</div>
+          <h3>${g.name}</h3>
+          <p>${g.description}</p>
+          <a href="games.html#${g.id}" class="btn btn-sm">Play</a>
+        </div>`;
+    });
+  </script>
 </body>
 </html>

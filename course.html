@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course | Learnify</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">🌱 Learnify</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="courses.html" class="active">Courses</a>
+      <a href="independent-lessons.html">Lessons</a>
+      <a href="games.html">Games</a>
+      <a href="progress.html">Progress</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="breadcrumb"><a href="courses.html">Courses</a> → <span id="crumbName">...</span></div>
+    <h1 id="courseTitle">Loading...</h1>
+    <p class="subtitle" id="courseDesc"></p>
+
+    <div class="stats-row" style="max-width:400px">
+      <div class="stat-card">
+        <div class="stat-value" id="coursePct">0%</div>
+        <div class="stat-label">Complete</div>
+      </div>
+    </div>
+
+    <h2 class="mt-24">Lessons</h2>
+    <div class="card-grid" id="lessonList"></div>
+
+    <div class="mt-24">
+      <a href="courses.html" class="btn btn-secondary">← Back to Courses</a>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/progress.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const courseId = params.get("id");
+    const course = getCourse(courseId);
+
+    if (!course) {
+      document.getElementById("courseTitle").textContent = "Course not found";
+      document.getElementById("courseDesc").textContent = "Please return to the courses page.";
+    } else {
+      document.title = course.name + " | Learnify";
+      document.getElementById("crumbName").textContent = course.name;
+      document.getElementById("courseTitle").textContent = course.icon + " " + course.name;
+      document.getElementById("courseDesc").textContent = course.description;
+      const pct = getCourseProgressPercent(courseId);
+      document.getElementById("coursePct").textContent = pct + "%";
+
+      const list = document.getElementById("lessonList");
+      course.lessons.forEach((lid, i) => {
+        const lesson = getLesson(lid);
+        if (!lesson) return;
+        const done = isLessonComplete(lid);
+        list.innerHTML += `
+          <div class="card">
+            <div class="card-icon">${lesson.icon}</div>
+            <h3>${i + 1}. ${lesson.title}</h3>
+            <p>${lesson.description}</p>
+            <div class="card-meta">${lesson.xp} XP ${done ? "· ✓ Completed" : ""}</div>
+            <a href="lesson.html?id=${lid}&course=${courseId}" class="btn btn-sm">${done ? "Review" : "Start Lesson"}</a>
+          </div>`;
+      });
+    }
+  </script>
+</body>
+</html>

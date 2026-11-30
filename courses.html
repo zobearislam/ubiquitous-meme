@@ -1,36 +1,52 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Courses | Learnify</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Courses | Learnify</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-
-<header>
-    <h2>🌱 Learnify</h2>
-
+  <header>
+    <a href="index.html" class="logo">🌱 Learnify</a>
     <nav>
-        <a href="index.html">Home</a>
-        <a href="courses.html">Courses</a>
-        <a href="lessons.html">Lessons</a>
-        <a href="games.html">Games</a>
+      <a href="index.html">Home</a>
+      <a href="courses.html" class="active">Courses</a>
+      <a href="independent-lessons.html">Lessons</a>
+      <a href="games.html">Games</a>
+      <a href="progress.html">Progress</a>
     </nav>
-</header>
+  </header>
 
-<main class="courses-page">
+  <main>
+    <h1>Courses</h1>
+    <p class="subtitle">Choose a structured path and work through its lessons.</p>
 
-    <h1>Explore Courses 📚</h1>
-    <p>Choose a subject and start learning!</p>
+    <div class="card-grid" id="courseList"></div>
 
-    <div id="courseList" class="course-grid"></div>
+    <div class="ad-slot">
+      <span class="ad-label">Advertisement</span>
+      <div><!-- ADSENSE_PLACEHOLDER --></div>
+      <small>Ad space (replace with AdSense)</small>
+    </div>
+  </main>
 
-</main>
-
-<script src="js/courses.js"></script>
-
+  <script src="js/data.js"></script>
+  <script src="js/progress.js"></script>
+  <script>
+    const list = document.getElementById("courseList");
+    DATA.courses.forEach(c => {
+      const pct = getCourseProgressPercent(c.id);
+      list.innerHTML += `
+        <div class="card" style="border-top: 4px solid ${c.color || 'var(--primary)'}">
+          <div class="card-icon">${c.icon}</div>
+          <h3>${c.name}</h3>
+          <p>${c.description}</p>
+          <div class="card-meta">${c.lessons.length} lessons · ${pct}% complete</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <a href="course.html?id=${c.id}" class="btn">View Lessons</a>
+        </div>`;
+    });
+  </script>
 </body>
 </html>
