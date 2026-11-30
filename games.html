@@ -1,38 +1,254 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Games | Learnify</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Games | Learnify</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header>
-        <h2>🌱 Learnify</h2>
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="courses.html">Courses</a>
-            <a href="lessons.html">Lessons</a>
-            <a href="games.html">Games</a>
-        </nav>
-    </header>
-    <main>
-        <h1>Learning Games</h1>
-        <p>Fun games to practice what you've learned. Coming soon!</p>
-        <div class="course-grid">
-            <div class="course-card" style="background: #e4f8e9;">
-                <div class="course-icon">🎮</div>
-                <h2>Quiz Challenge</h2>
-                <p>Test your knowledge with quick quizzes.</p>
-                <button onclick="alert('Quiz game coming soon!')">Play</button>
-            </div>
-            <div class="course-card" style="background: #f0e7ff;">
-                <div class="course-icon">🧩</div>
-                <h2>Matching Game</h2>
-                <p>Match terms with their meanings.</p>
-                <button onclick="alert('Matching game coming soon!')">Play</button>
-            </div>
+  <header>
+    <a href="index.html" class="logo">🌱 Learnify</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="courses.html">Courses</a>
+      <a href="independent-lessons.html">Lessons</a>
+      <a href="games.html" class="active">Games</a>
+      <a href="progress.html">Progress</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Educational Games</h1>
+    <p class="subtitle">Practice what you learn in a more playful way.</p>
+
+    <div class="card-grid" id="gameList"></div>
+
+    <div id="gamePlay" class="hidden mt-24">
+      <div class="game-area">
+        <h2 id="gameTitle"></h2>
+        <div id="gameContent"></div>
+
+        <div id="gameRoundAd" class="ad-slot ad-game-round hidden">
+          <span class="ad-label">Advertisement</span>
+          <div><!-- ADSENSE_PLACEHOLDER_GAME_ROUND --></div>
+          <small>Ad between rounds (optional)</small>
+          <button class="btn btn-sm mt-16" id="continueGameAfterAd">Continue Game →</button>
         </div>
-    </main>
+
+        <button class="btn btn-secondary mt-24" id="closeGame">Close Game</button>
+      </div>
+    </div>
+
+    <div class="ad-slot">
+      <span class="ad-label">Advertisement</span>
+      <div><!-- ADSENSE_PLACEHOLDER --></div>
+      <small>Ad space (replace with AdSense)</small>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/progress.js"></script>
+  <script>
+    const list = document.getElementById("gameList");
+    DATA.games.forEach(g => {
+      list.innerHTML += `
+        <div class="card" id="${g.id}">
+          <div class="card-icon">${g.icon}</div>
+          <h3>${g.name}</h3>
+          <p>${g.description}</p>
+          <div class="card-meta">${g.xpReward || 10} XP reward</div>
+          <button class="btn" onclick="startGame('${g.id}')">Play</button>
+        </div>`;
+    });
+
+    document.getElementById("closeGame").onclick = () => {
+      document.getElementById("gamePlay").classList.add("hidden");
+      document.getElementById("gameList").classList.remove("hidden");
+      document.getElementById("gameRoundAd").classList.add("hidden");
+    };
+
+    let currentGame = null;
+    const SHOW_AD_EVERY_ROUND = true;
+
+    function startGame(id) {
+      const game = DATA.games.find(g => g.id === id);
+      if (!game) return;
+      currentGame = game;
+
+      document.getElementById("gameList").classList.add("hidden");
+      document.getElementById("gamePlay").classList.remove("hidden");
+      document.getElementById("gameRoundAd").classList.add("hidden");
+      document.getElementById("gameTitle").textContent = game.name;
+      const content = document.getElementById("gameContent");
+      content.innerHTML = "";
+
+      if (game.type === "quiz") {
+        runQuizGame(game, content);
+      } else if (game.type === "matching") {
+        runMatchingGame(game, content);
+      }
+    }
+
+    function showGameRoundAd(onContinue) {
+      if (!SHOW_AD_EVERY_ROUND) {
+        onContinue();
+        return;
+      }
+      document.getElementById("gameContent").classList.add("hidden");
+      document.getElementById("gameRoundAd").classList.remove("hidden");
+      document.getElementById("continueGameAfterAd").onclick = () => {
+        document.getElementById("gameRoundAd").classList.add("hidden");
+        document.getElementById("gameContent").classList.remove("hidden");
+        onContinue();
+      };
+    }
+
+    function runQuizGame(game, content) {
+      const quiz = getQuiz(game.quizId);
+      if (!quiz) {
+        content.innerHTML = "<p>Quiz data missing.</p>";
+        return;
+      }
+      let idx = 0, score = 0;
+
+      function showQ() {
+        if (idx >= quiz.questions.length) {
+          content.innerHTML = `
+            <p style="font-size:1.4rem">Score: ${score}/${quiz.questions.length}</p>
+            <p class="mt-16">Nice work! You earned ${game.xpReward || 10} XP.</p>`;
+          const p = getProgress();
+          p.gamesPlayed = (p.gamesPlayed || 0) + 1;
+          addXP(game.xpReward || 10);
+          saveProgress(p);
+          return;
+        }
+
+        if (idx > 0 && idx % 3 === 0) {
+          showGameRoundAd(() => renderQuestion());
+        } else {
+          renderQuestion();
+        }
+
+        function renderQuestion() {
+          const q = quiz.questions[idx];
+          let html = `<p class="question-text">${q.text}</p><div class="options">`;
+          if (q.type === "multiple") {
+            q.options.forEach((o, i) => {
+              html += `<button class="option-btn" data-i="${i}">${o}</button>`;
+            });
+          } else if (q.type === "truefalse") {
+            html += `<button class="option-btn" data-v="true">True</button>
+                     <button class="option-btn" data-v="false">False</button>`;
+          } else {
+            html += `<input class="fill-input" id="gFill" placeholder="Answer...">
+                     <button class="btn mt-16" id="gCheck">Check</button>`;
+          }
+          html += `</div><div id="gFb" class="mt-16"></div>`;
+          content.innerHTML = html;
+
+          if (q.type === "multiple") {
+            content.querySelectorAll(".option-btn").forEach(btn => {
+              btn.onclick = () => {
+                const correct = parseInt(btn.dataset.i) === q.correct;
+                if (correct) score++;
+                content.querySelector("#gFb").innerHTML = correct ? "✓ Correct" : "✗ Wrong";
+                setTimeout(() => { idx++; showQ(); }, 700);
+              };
+            });
+          } else if (q.type === "truefalse") {
+            content.querySelectorAll(".option-btn").forEach(btn => {
+              btn.onclick = () => {
+                const val = btn.dataset.v === "true";
+                const correct = val === q.correct;
+                if (correct) score++;
+                content.querySelector("#gFb").innerHTML = correct ? "✓ Correct" : "✗ Wrong";
+                setTimeout(() => { idx++; showQ(); }, 700);
+              };
+            });
+          } else {
+            document.getElementById("gCheck").onclick = () => {
+              const user = document.getElementById("gFill").value.trim().toLowerCase();
+              const accepted = (Array.isArray(q.correct) ? q.correct : [q.correct]).map(a => a.toLowerCase());
+              const correct = accepted.includes(user);
+              if (correct) score++;
+              content.querySelector("#gFb").innerHTML = correct ? "✓ Correct" : "✗ Wrong";
+              setTimeout(() => { idx++; showQ(); }, 700);
+            };
+          }
+        }
+      }
+      showQ();
+    }
+
+    function runMatchingGame(game, content) {
+      let pairs = [...game.pairs];
+      pairs = pairs.sort(() => Math.random() - 0.5);
+      let matched = 0;
+
+      function render() {
+        if (matched > 0 && matched % 2 === 0 && matched < game.pairs.length) {
+          showGameRoundAd(() => doRender());
+        } else {
+          doRender();
+        }
+
+        function doRender() {
+          let html = `<p>Match each term with its meaning. Matched: ${matched}/${game.pairs.length}</p>
+                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px">`;
+          const left = pairs.map(p => p.term);
+          const right = [...pairs.map(p => p.meaning)].sort(() => Math.random() - 0.5);
+
+          left.forEach(t => {
+            html += `<button class="option-btn term-btn" data-term="${t}">${t}</button>`;
+          });
+          right.forEach(m => {
+            html += `<button class="option-btn mean-btn" data-mean="${m}">${m}</button>`;
+          });
+          html += `</div><div id="matchFb" class="mt-16"></div>`;
+          content.innerHTML = html;
+
+          let selTerm = null;
+          content.querySelectorAll(".term-btn").forEach(btn => {
+            btn.onclick = () => {
+              content.querySelectorAll(".term-btn").forEach(b => b.style.outline = "");
+              btn.style.outline = "3px solid var(--primary)";
+              selTerm = btn.dataset.term;
+            };
+          });
+          content.querySelectorAll(".mean-btn").forEach(btn => {
+            btn.onclick = () => {
+              if (!selTerm) return;
+              const pair = game.pairs.find(p => p.term === selTerm);
+              if (pair && pair.meaning === btn.dataset.mean) {
+                matched++;
+                content.querySelector("#matchFb").textContent = "✓ Match!";
+                pairs = pairs.filter(p => p.term !== selTerm);
+                if (matched >= game.pairs.length) {
+                  content.innerHTML = `<p style="font-size:1.4rem">All matched! Well done.</p>
+                    <p class="mt-16">You earned ${game.xpReward || 10} XP.</p>`;
+                  const p = getProgress();
+                  p.gamesPlayed = (p.gamesPlayed || 0) + 1;
+                  addXP(game.xpReward || 10);
+                  saveProgress(p);
+                } else {
+                  setTimeout(render, 500);
+                }
+              } else {
+                content.querySelector("#matchFb").textContent = "✗ Try again";
+              }
+              selTerm = null;
+            };
+          });
+        }
+      }
+      render();
+    }
+
+    if (location.hash) {
+      const id = location.hash.slice(1);
+      if (DATA.games.some(g => g.id === id)) startGame(id);
+    }
+  </script>
 </body>
 </html>
