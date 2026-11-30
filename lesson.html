@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson | Learnify</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">🌱 Learnify</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="courses.html">Courses</a>
+      <a href="independent-lessons.html">Lessons</a>
+      <a href="games.html">Games</a>
+      <a href="progress.html">Progress</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="breadcrumb" id="breadcrumb"></div>
+
+    <div id="infoView" class="info-section hidden">
+      <h2 id="infoTitle"></h2>
+      <div class="info-content" id="infoContent"></div>
+      <button class="btn" id="startQuizzesBtn">Start Quizzes →</button>
+      <button class="btn btn-secondary mt-16" id="skipInfoBtn">Skip information</button>
+    </div>
+
+    <div id="quizView" class="hidden">
+      <div class="quiz-container">
+        <div class="question-number" id="qProgress"></div>
+        <div class="question-text" id="qText"></div>
+        <div id="qOptions" class="options"></div>
+        <div id="qFeedback" class="hidden"></div>
+        <div id="qActions" class="mt-16"></div>
+      </div>
+    </div>
+
+    <div id="adBetweenQuizzes" class="ad-slot ad-in-content hidden">
+      <span class="ad-label">Advertisement</span>
+      <div><!-- ADSENSE_PLACEHOLDER_BETWEEN_QUIZZES --></div>
+      <small>Ad space – appears after every 5 quizzes</small>
+      <button class="btn btn-sm mt-16" id="continueAfterAd">Continue →</button>
+    </div>
+
+    <div id="resultsView" class="hidden">
+      <div class="quiz-container results-box">
+        <h2>Quiz Complete!</h2>
+        <div class="results-score" id="scoreDisplay">0%</div>
+        <p id="scoreDetail"></p>
+        <p id="xpEarned" class="mt-16"></p>
+        <div class="mt-24" id="resultsActions"></div>
+      </div>
+    </div>
+
+    <div id="lessonDoneView" class="hidden">
+      <div class="quiz-container results-box">
+        <div style="font-size:3rem">🎉</div>
+        <h2>Lesson Complete!</h2>
+        <p id="lessonDoneMsg"></p>
+        <div class="mt-24" id="lessonDoneActions"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/progress.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const lessonId = params.get("id");
+    const courseId = params.get("course");
+    const lesson = getLesson(lessonId);
+
+    let quizzesCompletedInSession = 0;
+    const AD_EVERY_N_QUIZZES = 5;
+
+    if (!lesson) {
+      document.querySelector("main").innerHTML = `
+        <h1>Lesson not found</h1>
+        <p class="subtitle">This lesson does not exist or the link is incorrect.</p>
+        <a href="index.html" class="btn">Go Home</a>`;
+    } else {
+      document.title = lesson.title + " | Learnify";
+      initLesson();
+    }
+
+    let currentQuizIndex = 0;
+    let currentQuestionIndex = 0;
+    let correctCount = 0;
+    let currentQuiz = null;
+
+    function initLesson() {
+      let crumb = "";
+      if (courseId) {
+        const c = getCourse(courseId);
+        crumb = `<a href="courses.html">Courses</a> → <a href="course.html?id=${courseId}">${c ? c.name : "Course"}</a> → ${lesson.title}`;
+      } else {
+        crumb = `<a href="independent-lessons.html">Independent Lessons</a> → ${lesson.title}`;
+      }
+      document.getElementById("breadcrumb").innerHTML = crumb;
+
+      if (lesson.info) {
+        document.getElementById("infoTitle").textContent = lesson.info.title || "Information";
+        document.getElementById("infoContent").textContent = lesson.info.content;
+        document.getElementById("infoView").classList.remove("hidden");
+        document.getElementById("startQuizzesBtn").onclick = startQuizzes;
+        document.getElementById("skipInfoBtn").onclick = startQuizzes;
+      } else {
+        startQuizzes();
+      }
+    }
+
+    function startQuizzes() {
+      document.getElementById("infoView").classList.add("hidden");
+      document.getElementById("adBetweenQuizzes").classList.add("hidden");
+      currentQuizIndex = 0;
+      loadQuiz();
+    }
+
+    function loadQuiz() {
+      if (currentQuizIndex >= lesson.quizzes.length) {
+        finishLesson();
+        return;
+      }
+      const qid = lesson.quizzes[currentQuizIndex];
+      currentQuiz = getQuiz(qid);
+      if (!currentQuiz) {
+        currentQuizIndex++;
+        loadQuiz();
+        return;
+      }
+      currentQuestionIndex = 0;
+      correctCount = 0;
+      showQuestion();
+    }
+
+    function showQuestion() {
+      document.getElementById("quizView").classList.remove("hidden");
+      document.getElementById("resultsView").classList.add("hidden");
+      document.getElementById("adBetweenQuizzes").classList.add("hidden");
+
+      const q = currentQuiz.questions[currentQuestionIndex];
+      document.getElementById("qProgress").textContent =
+        `Quiz ${currentQuizIndex + 1}/${lesson.quizzes.length} · Question ${currentQuestionIndex + 1}/${currentQuiz.questions.length}`;
+      document.getElementById("qText").textContent = q.text;
+
+      const opts = document.getElementById("qOptions");
+      opts.innerHTML = "";
+      document.getElementById("qFeedback").classList.add("hidden");
+      document.getElementById("qFeedback").innerHTML = "";
+      document.getElementById("qActions").innerHTML = "";
+
+      if (q.type === "multiple") {
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.textContent = opt;
+          btn.onclick = () => answerMultiple(i);
+          opts.appendChild(btn);
+        });
+      } else if (q.type === "truefalse") {
+        ["True", "False"].forEach((label, i) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.textContent = label;
+          btn.onclick = () => answerTrueFalse(i === 0);
+          opts.appendChild(btn);
+        });
+      } else if (q.type === "fill") {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "fill-input";
+        input.placeholder = "Type your answer...";
+        input.id = "fillAnswer";
+        opts.appendChild(input);
+
+        const submit = document.createElement("button");
+        submit.className = "btn";
+        submit.textContent = "Check Answer";
+        submit.onclick = answerFill;
+        document.getElementById("qActions").appendChild(submit);
+
+        input.addEventListener("keydown", e => {
+          if (e.key === "Enter") answerFill();
+        });
+      }
+    }
+
+    function answerMultiple(selected) {
+      const q = currentQuiz.questions[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach(b => b.disabled = true);
+      const isCorrect = selected === q.correct;
+      if (isCorrect) correctCount++;
+      buttons[selected].classList.add(isCorrect ? "correct" : "incorrect");
+      if (!isCorrect) buttons[q.correct].classList.add("correct");
+      showFeedback(isCorrect, q.explanation);
+    }
+
+    function answerTrueFalse(selectedTrue) {
+      const q = currentQuiz.questions[currentQuestionIndex];
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach(b => b.disabled = true);
+      const isCorrect = selectedTrue === q.correct;
+      if (isCorrect) correctCount++;
+      buttons[selectedTrue ? 0 : 1].classList.add(isCorrect ? "correct" : "incorrect");
+      if (!isCorrect) buttons[q.correct ? 0 : 1].classList.add("correct");
+      showFeedback(isCorrect, q.explanation);
+    }
+
+    function answerFill() {
+      const q = currentQuiz.questions[currentQuestionIndex];
+      const input = document.getElementById("fillAnswer");
+      const user = (input.value || "").trim();
+      const accepted = Array.isArray(q.correct) ? q.correct : [q.correct];
+      const isCorrect = accepted.some(a => a.toLowerCase() === user.toLowerCase());
+      if (isCorrect) correctCount++;
+      input.disabled = true;
+      showFeedback(isCorrect, q.explanation || (isCorrect ? null : `Accepted answers: ${accepted.join(", ")}`));
+    }
+
+    function showFeedback(isCorrect, explanation) {
+      const fb = document.getElementById("qFeedback");
+      fb.classList.remove("hidden");
+      fb.className = "feedback " + (isCorrect ? "correct" : "incorrect");
+      fb.innerHTML = (isCorrect ? "✓ Correct!" : "✗ Incorrect") +
+        (explanation ? `<div class="explanation">${explanation}</div>` : "");
+
+      const actions = document.getElementById("qActions");
+      actions.innerHTML = "";
+      const nextBtn = document.createElement("button");
+      nextBtn.className = "btn";
+      nextBtn.textContent = currentQuestionIndex + 1 < currentQuiz.questions.length ? "Next Question →" : "See Results";
+      nextBtn.onclick = nextQuestion;
+      actions.appendChild(nextBtn);
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < currentQuiz.questions.length) {
+        showQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("resultsView").classList.remove("hidden");
+
+      const total = currentQuiz.questions.length;
+      const pct = Math.round((correctCount / total) * 100);
+      document.getElementById("scoreDisplay").textContent = pct + "%";
+      document.getElementById("scoreDetail").textContent =
+        `${correctCount} correct · ${total - correctCount} incorrect`;
+
+      markQuizComplete(currentQuiz.id, correctCount, total);
+      quizzesCompletedInSession++;
+
+      const actions = document.getElementById("resultsActions");
+      actions.innerHTML = "";
+
+      if (currentQuizIndex + 1 < lesson.quizzes.length) {
+        const next = document.createElement("button");
+        next.className = "btn";
+        next.textContent = "Next Quiz →";
+        next.onclick = () => {
+          if (quizzesCompletedInSession > 0 && quizzesCompletedInSession % AD_EVERY_N_QUIZZES === 0) {
+            showAdBetweenQuizzes();
+          } else {
+            currentQuizIndex++;
+            loadQuiz();
+          }
+        };
+        actions.appendChild(next);
+      } else {
+        const finish = document.createElement("button");
+        finish.className = "btn btn-accent";
+        finish.textContent = "Finish Lesson";
+        finish.onclick = finishLesson;
+        actions.appendChild(finish);
+      }
+
+      const back = document.createElement("button");
+      back.className = "btn btn-secondary mt-16";
+      back.textContent = "Back to Lesson List";
+      back.onclick = () => {
+        if (courseId) location.href = `course.html?id=${courseId}`;
+        else location.href = "independent-lessons.html";
+      };
+      actions.appendChild(back);
+    }
+
+    function showAdBetweenQuizzes() {
+      document.getElementById("resultsView").classList.add("hidden");
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("adBetweenQuizzes").classList.remove("hidden");
+
+      document.getElementById("continueAfterAd").onclick = () => {
+        document.getElementById("adBetweenQuizzes").classList.add("hidden");
+        currentQuizIndex++;
+        loadQuiz();
+      };
+    }
+
+    function finishLesson() {
+      document.getElementById("resultsView").classList.add("hidden");
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("adBetweenQuizzes").classList.add("hidden");
+      document.getElementById("lessonDoneView").classList.remove("hidden");
+
+      const already = isLessonComplete(lessonId);
+      if (!already) {
+        markLessonComplete(lessonId, lesson.xp);
+        document.getElementById("lessonDoneMsg").textContent =
+          `You earned ${lesson.xp} XP! Great work.`;
+      } else {
+        document.getElementById("lessonDoneMsg").textContent =
+          "You already completed this lesson earlier. Nice review!";
+      }
+
+      const actions = document.getElementById("lessonDoneActions");
+      actions.innerHTML = "";
+      if (courseId) {
+        actions.innerHTML += `<a href="course.html?id=${courseId}" class="btn">Back to Course</a>`;
+      } else {
+        actions.innerHTML += `<a href="independent-lessons.html" class="btn">More Lessons</a>`;
+      }
+      actions.innerHTML += `<a href="progress.html" class="btn btn-secondary mt-16">View Progress</a>`;
+    }
+  </script>
+</body>
+</html>
