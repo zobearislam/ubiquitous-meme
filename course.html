@@ -32,7 +32,7 @@
 
     <h2 class="mt-24 text-center">Learning Path</h2>
 
-    <!-- Duolingo-style winding path -->
+    <!-- Vertical lesson path for clear connections -->
     <div class="path-container" id="lessonPath"></div>
 
     <div class="mt-24 text-center">
@@ -46,10 +46,6 @@
     const params = new URLSearchParams(location.search);
     const courseId = params.get("id");
     const course = getCourse(courseId);
-
-    // Zigzag offsets for Duolingo-style path (percentage from center)
-    // Pattern: center → right → left → center → right → left ...
-    const PATH_OFFSETS = [0, 38, -38, 0, 38, -38, 0, 38, -38, 0];
 
     if (!course) {
       document.getElementById("courseTitle").textContent = "Course not found";
@@ -67,19 +63,16 @@
 
       lessons.forEach((lesson, i) => {
         const done = isLessonComplete(lesson.id);
-        const offset = PATH_OFFSETS[i % PATH_OFFSETS.length];
-        const isLast = i === lessons.length - 1;
 
-        // Connector line above this node (except first)
+        // Simple vertical connector
         let connector = "";
         if (i > 0) {
-          const prevOffset = PATH_OFFSETS[(i - 1) % PATH_OFFSETS.length];
-          connector = `<div class="path-connector ${done ? "done" : ""}" style="--from:${prevOffset}%;--to:${offset}%"></div>`;
+          connector = `<div class="path-connector ${done ? "done" : ""}"></div>`;
         }
 
         path.innerHTML += `
           ${connector}
-          <div class="path-node-wrap" style="transform: translateX(${offset}%)">
+          <div class="path-node-wrap">
             <a href="lesson.html?id=${lesson.id}&course=${courseId}"
                class="path-circle ${done ? "completed" : "available"}"
                title="${lesson.title}">
