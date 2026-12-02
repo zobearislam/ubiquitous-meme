@@ -63,11 +63,12 @@
 
       lessons.forEach((lesson, i) => {
         const done = isLessonComplete(lesson.id);
+        const prevDone = i > 0 ? isLessonComplete(lessons[i - 1].id) : false;
 
-        // Simple vertical connector
+        // Connector is filled if the previous lesson is completed
         let connector = "";
         if (i > 0) {
-          connector = `<div class="path-connector ${done ? "done" : ""}"></div>`;
+          connector = `<div class="path-connector ${prevDone ? "done" : ""}"></div>`;
         }
 
         path.innerHTML += `
