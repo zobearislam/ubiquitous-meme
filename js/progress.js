@@ -42,6 +42,16 @@ function addXP(amount) {
   return p.xp;
 }
 
+// Safely record a completed game and award XP without race conditions
+function recordGamePlayed(xpReward) {
+  const p = loadProgress();
+  p.gamesPlayed = (p.gamesPlayed || 0) + 1;
+  p.xp += (xpReward || 0);
+  updateStreak(p);
+  saveProgress(p);
+  return p;
+}
+
 function markLessonComplete(lessonId, xpReward) {
   const p = loadProgress();
   if (!p.completedLessons[lessonId]) {
