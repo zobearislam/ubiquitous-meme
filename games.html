@@ -117,10 +117,7 @@
           content.innerHTML = `
             <p style="font-size:1.4rem">Score: ${score}/${quiz.questions.length}</p>
             <p class="mt-16">Nice work! You earned ${game.xpReward || 10} XP.</p>`;
-          const p = getProgress();
-          p.gamesPlayed = (p.gamesPlayed || 0) + 1;
-          addXP(game.xpReward || 10);
-          saveProgress(p);
+          recordGamePlayed(game.xpReward || 10);
           return;
         }
 
@@ -227,10 +224,7 @@
                 if (matched >= game.pairs.length) {
                   content.innerHTML = `<p style="font-size:1.4rem">All matched! Well done.</p>
                     <p class="mt-16">You earned ${game.xpReward || 10} XP.</p>`;
-                  const p = getProgress();
-                  p.gamesPlayed = (p.gamesPlayed || 0) + 1;
-                  addXP(game.xpReward || 10);
-                  saveProgress(p);
+                  recordGamePlayed(game.xpReward || 10);
                 } else {
                   setTimeout(render, 500);
                 }
